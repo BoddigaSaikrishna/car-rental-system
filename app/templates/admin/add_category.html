@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Add Category - Admin{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3>Add New Category</h3>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Category Name</label>
+                        <input type="text" class="form-control" id="name" name="name" required placeholder="e.g., Economy, Standard, Luxury, SUV">
+                        <div class="form-text">Enter a descriptive name for the category</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="4" placeholder="Describe this category of cars..."></textarea>
+                        <div class="form-text">Optional description of what this category includes</div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('admin.categories') }}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Add Category</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5>Category Examples</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Common Categories:</h6>
+                        <ul>
+                            <li><strong>Economy:</strong> Budget-friendly, fuel-efficient cars</li>
+                            <li><strong>Standard:</strong> Mid-range, comfortable vehicles</li>
+                            <li><strong>Luxury:</strong> Premium, high-end automobiles</li>
+                            <li><strong>SUV:</strong> Sport utility vehicles for families</li>
+                            <li><strong>Sports:</strong> High-performance, fast cars</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Tips:</h6>
+                        <ul>
+                            <li>Use clear, descriptive names</li>
+                            <li>Consider your target audience</li>
+                            <li>Keep descriptions concise but informative</li>
+                            <li>Categories help users find cars quickly</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

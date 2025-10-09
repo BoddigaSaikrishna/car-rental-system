@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Add Review - Car Rental{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3>Add Review</h3>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <h6><i class="bi bi-info-circle"></i> Booking Information</h6>
+                    <p class="mb-1"><strong>Car:</strong> {{ booking.car.make }} {{ booking.car.model }} ({{ booking.car.year }})</p>
+                    <p class="mb-1"><strong>Rental Period:</strong> {{ booking.start_date.strftime('%B %d, %Y') }} - {{ booking.end_date.strftime('%B %d, %Y') }}</p>
+                    <p class="mb-0"><strong>Total Amount:</strong> ${{ "%.2f"|format(booking.total_price) }}</p>
+                </div>
+                
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Rating</label>
+                        <div class="rating-input">
+                            <input type="radio" name="rating" value="5" id="star5" required>
+                            <label for="star5"><i class="bi bi-star-fill"></i></label>
+                            <input type="radio" name="rating" value="4" id="star4">
+                            <label for="star4"><i class="bi bi-star-fill"></i></label>
+                            <input type="radio" name="rating" value="3" id="star3">
+                            <label for="star3"><i class="bi bi-star-fill"></i></label>
+                            <input type="radio" name="rating" value="2" id="star2">
+                            <label for="star2"><i class="bi bi-star-fill"></i></label>
+                            <input type="radio" name="rating" value="1" id="star1">
+                            <label for="star1"><i class="bi bi-star-fill"></i></label>
+                        </div>
+                        <div class="form-text">Click on a star to rate your experience</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="comment" class="form-label">Review Comment</label>
+                        <textarea class="form-control" id="comment" name="comment" rows="5" placeholder="Share your experience with this car rental..." required></textarea>
+                        <div class="form-text">Tell us about your experience, what you liked, and any suggestions for improvement</div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('main.my_bookings') }}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Submit Review</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+.rating-input {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+}
+
+.rating-input input {
+    display: none;
+}
+
+.rating-input label {
+    cursor: pointer;
+    font-size: 2rem;
+    color: #ddd;
+    margin: 0 2px;
+}
+
+.rating-input label:hover,
+.rating-input label:hover ~ label,
+.rating-input input:checked ~ label {
+    color: #ffc107;
+}
+
+.rating-input input:checked ~ label {
+    color: #ffc107;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const stars = document.querySelectorAll('.rating-input input');
+    const labels = document.querySelectorAll('.rating-input label');
+    
+    stars.forEach((star, index) => {
+        star.addEventListener('change', function() {
+            // Reset all stars
+            labels.forEach(label => {
+                label.style.color = '#ddd';
+            });
+            
+            // Color stars up to selected rating
+            for (let i = 0; i <= index; i++) {
+                labels[i].style.color = '#ffc107';
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

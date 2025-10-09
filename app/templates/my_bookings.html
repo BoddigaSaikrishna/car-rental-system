@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}My Bookings - Car Rental System{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">My Bookings</h1>
+
+{% if bookings %}
+    <div class="row">
+        {% for booking in bookings %}
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ booking.car.make }} {{ booking.car.model }}</h5>
+                        <p class="card-text">
+                            <strong>Booking ID:</strong> #{{ booking.id }}<br>
+                            <strong>Start Date:</strong> {{ booking.start_date.strftime('%Y-%m-%d') }}<br>
+                            <strong>End Date:</strong> {{ booking.end_date.strftime('%Y-%m-%d') }}<br>
+                            <strong>Total Price:</strong> ${{ "%.2f"|format(booking.total_price) }}<br>
+                            <strong>Status:</strong> 
+                            <span class="badge bg-{{ 'success' if booking.status == 'confirmed' 
+                                                  else 'warning' if booking.status == 'pending'
+                                                  else 'danger' }}">
+                                {{ booking.status|title }}
+                            </span>
+                        </p>
+                        <p class="card-text">
+                            <small class="text-muted">Booked on {{ booking.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                        </p>
+                    </div>
+                    <div class="card-footer">
+                        <a href="{{ url_for('main.car_detail', id=booking.car.id) }}" 
+                           class="btn btn-primary">View Car Details</a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        You haven't made any bookings yet. 
+        <a href="{{ url_for('main.cars') }}" class="alert-link">Browse available cars</a> to make your first booking!
+    </div>
+{% endif %}
+{% endblock %} 

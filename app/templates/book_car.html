@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Book {{ car.make }} {{ car.model }} - Car Rental{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3>Book {{ car.make }} {{ car.model }}</h3>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="start_date" class="form-label">Start Date</label>
+                                <input type="date" class="form-control" id="start_date" name="start_date" required min="{{ today }}">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="end_date" class="form-label">End Date</label>
+                                <input type="date" class="form-control" id="end_date" name="end_date" required min="{{ today }}">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="notes" class="form-label">Special Requests (Optional)</label>
+                        <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="Any special requests or notes..."></textarea>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <h5>Booking Summary</h5>
+                        <p><strong>Car:</strong> {{ car.make }} {{ car.model }} ({{ car.year }})</p>
+                        <p><strong>Price per day:</strong> ${{ "%.2f"|format(car.price_per_day) }}</p>
+                        <p><strong>Total days:</strong> <span id="total_days">0</span></p>
+                        <p><strong>Total price:</strong> $<span id="total_price">0.00</span></p>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Confirm Booking</button>
+                    <a href="{{ url_for('main.car_detail', id=car.id) }}" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Car Details</h5>
+            </div>
+            <div class="card-body">
+                {% if car.image_url %}
+                    <img src="{{ car.image_url }}" class="img-fluid mb-3" alt="{{ car.make }} {{ car.model }}">
+                {% endif %}
+                
+                <h6>{{ car.make }} {{ car.model }}</h6>
+                <p class="text-muted">{{ car.year }}</p>
+                
+                <ul class="list-unstyled">
+                    <li><strong>Category:</strong> {{ car.category.name if car.category else 'Not specified' }}</li>
+                    <li><strong>Transmission:</strong> {{ car.transmission or 'Not specified' }}</li>
+                    <li><strong>Fuel Type:</strong> {{ car.fuel_type or 'Not specified' }}</li>
+                    <li><strong>Seats:</strong> {{ car.seats }}</li>
+                    <li><strong>Mileage:</strong> {{ car.mileage or 'Not specified' }}</li>
+                    <li><strong>Price per day:</strong> ${{ "%.2f"|format(car.price_per_day) }}</li>
+                </ul>
+                
+                {% if car.description %}
+                    <h6>Description:</h6>
+                    <p>{{ car.description }}</p>
+                {% endif %}
+                
+                {% if car.features.count() > 0 %}
+                    <h6>Features:</h6>
+                    <ul class="list-unstyled">
+                        {% for feature in car.features %}
+                            <li><i class="bi bi-check-circle text-success"></i> {{ feature.feature_name }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const startDate = document.getElementById('start_date');
+    const endDate = document.getElementById('end_date');
+    const totalDays = document.getElementById('total_days');
+    const totalPrice = document.getElementById('total_price');
+    const pricePerDay = {{ car.price_per_day }};
+    
+    function calculateTotal() {
+        if (startDate.value && endDate.value) {
+            const start = new Date(startDate.value);
+            const end = new Date(endDate.value);
+            const days = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+            
+            if (days > 0) {
+                totalDays.textContent = days;
+                totalPrice.textContent = (days * pricePerDay).toFixed(2);
+            } else {
+                totalDays.textContent = '0';
+                totalPrice.textContent = '0.00';
+            }
+        }
+    }
+    
+    startDate.addEventListener('change', function() {
+        endDate.min = this.value;
+        calculateTotal();
+    });
+    
+    endDate.addEventListener('change', calculateTotal);
+    
+    // Set minimum date to today
+    const today = new Date().toISOString().split('T')[0];
+    startDate.min = today;
+    endDate.min = today;
+});
+</script>
+{% endblock %}
